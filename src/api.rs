@@ -65,8 +65,8 @@ pub fn router() -> Router<ApiState> {
     Router::new()
         .merge(SwaggerUi::new("/swagger-ui").url("/api-docs/openapi.json", ApiDoc::openapi()))
         .route("/orders", post(submit_order))
-        .route("/orders/:symbol/:order_id", delete(cancel_order_handler))
-        .route("/book/:symbol", get(get_book))
+        .route("/orders/{symbol}/{order_id}", delete(cancel_order_handler))
+        .route("/book/{symbol}", get(get_book))
 }
 
 #[utoipa::path(
@@ -79,9 +79,10 @@ pub fn router() -> Router<ApiState> {
     )
 )]
 async fn submit_order(
-    State((producer, _, next_order_id)): State<ApiState>,
+    State(state): State<ApiState>,
     Json(payload): Json<SubmitOrderRequest>,
 ) -> Result<(StatusCode, Json<SubmitOrderResponse>), StatusCode> {
+    let (producer, _, next_order_id) = state;
     let mut current_id = next_order_id.lock().await;
     let order_id = *current_id;
     *current_id += 1;
@@ -126,9 +127,10 @@ async fn submit_order(
     )
 )]
 async fn cancel_order_handler(
-    State((producer, _, _)): State<ApiState>,
+    State(state): State<ApiState>,
     Path((symbol, order_id)): Path<(String, u64)>,
 ) -> StatusCode {
+    let (producer, _, _) = state;
     if producer.publish(EngineEvent::Cancel(symbol, order_id)).await.is_err() {
         return StatusCode::INTERNAL_SERVER_ERROR;
     }
@@ -147,9 +149,10 @@ async fn cancel_order_handler(
     )
 )]
 async fn get_book(
-    State((_, markets, _)): State<ApiState>,
+    State(state): State<ApiState>,
     Path(symbol): Path<String>,
 ) -> Result<Json<OrderBookSnapshot>, StatusCode> {
+    let (_, markets, _) = state;
     let read_guard = markets.read().await;
     
     let book = match read_guard.get(&symbol) {

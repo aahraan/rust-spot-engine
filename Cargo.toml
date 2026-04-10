@@ -14,5 +14,5 @@ tokio = { version = "1.50.0", features = ["full"] }
 chrono = "0.4.39"
 dotenvy = "0.15.7"
 sqlx = { version = "0.8.3", features = ["runtime-tokio-native-tls", "postgres", "chrono"] }
-utoipa = { version = "5.3.0", features = ["axum"] }
+utoipa = { version = "5.3.0", features = ["axum_extras"] }
 utoipa-swagger-ui = { version = "9.0.0", features = ["axum"] }

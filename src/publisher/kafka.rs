@@ -24,7 +24,7 @@ impl KafkaPublisher {
             .await
             .expect("Failed to build rskafka client for trades publisher");
 
-        let partition_client = client.partition_client(TRADES_TOPIC, 0)
+        let partition_client = client.partition_client(TRADES_TOPIC, 0, rskafka::client::partition::UnknownTopicHandling::Retry)
             .await
             .expect("Failed to create partition client for trades");
 
@@ -47,7 +47,7 @@ impl TradePublisher for KafkaPublisher {
             timestamp: chrono::Utc::now(),
         };
 
-        self.partition_client.produce(vec![record]).await
+        self.partition_client.produce(vec![record], rskafka::client::partition::Compression::NoCompression).await
             .map_err(|e| format!("Kafka rskafka send error: {}", e))?;
 
         Ok(())

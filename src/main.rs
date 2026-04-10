@@ -78,7 +78,9 @@ async fn main() {
     let app = api::router().with_state(state);
 
     // Start listening
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
-    println!("Server listening on http://0.0.0.0:3000");
+    let port = env::var("PORT").unwrap_or_else(|_| "3000".to_string());
+    let addr = format!("0.0.0.0:{}", port);
+    let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
+    println!("Server listening on http://{}", addr);
     axum::serve(listener, app).await.unwrap();
 }

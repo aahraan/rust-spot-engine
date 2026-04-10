@@ -22,7 +22,7 @@ impl KafkaProducer {
             .unwrap_or_else(|e| panic!("Failed to build rskafka client: {}", e));
 
         // Connect to partition 0 of the orders topic
-        let partition_client = client.partition_client(ORDERS_TOPIC, 0)
+        let partition_client = client.partition_client(ORDERS_TOPIC, 0, rskafka::client::partition::UnknownTopicHandling::Retry)
             .await
             .expect("Failed to create partition client");
 
@@ -50,7 +50,7 @@ impl EventProducer for KafkaProducer {
             timestamp: chrono::Utc::now(),
         };
 
-        self.partition_client.produce(vec![record]).await
+        self.partition_client.produce(vec![record], rskafka::client::partition::Compression::NoCompression).await
             .map_err(|e| format!("Kafka rskafka send error: {}", e))?;
 
         Ok(())
@@ -71,7 +71,7 @@ impl KafkaConsumer {
             .await
             .unwrap_or_else(|e| panic!("Failed to build rskafka client: {}", e));
 
-        let partition_client = client.partition_client(ORDERS_TOPIC, 0)
+        let partition_client = client.partition_client(ORDERS_TOPIC, 0, rskafka::client::partition::UnknownTopicHandling::Retry)
             .await
             .expect("Failed to create partition client");
 

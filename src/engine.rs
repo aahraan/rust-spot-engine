@@ -31,4 +31,3 @@ pub async fn run(mut consumer: Box<dyn EventConsumer>, publisher: Box<dyn TradeP
             }
         }
     }
-}
